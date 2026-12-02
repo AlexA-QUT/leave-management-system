@@ -12,4 +12,8 @@ const leaveSchema = new mongoose.Schema({
     managerComment: { type: String }, //adding this in as optional choice from the manager for this
 }, { timestamps: true }); // timestamps adds a created and updated at time to review
 
+// IALMS-2 (NFR-04): indexes so filtering and sorting stays fast with lots of requests
+leaveSchema.index({ status: 1, startDate: 1 });
+leaveSchema.index({ employee: 1, createdAt: -1 });
+
 module.exports = mongoose.model('Leave', leaveSchema);
