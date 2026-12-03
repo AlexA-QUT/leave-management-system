@@ -79,7 +79,7 @@ describe('LeaveQueryService - filtering - FR-04', () => {
     });
 
     it('rejects an invalid status', () => {
-        expect(() => LeaveQueryService.fromRequest(manager, { status: 'Banana' }))
+        expect(() => LeaveQueryService.fromRequest(manager, { status: 'Cancelled' }))
             .to.throw(ValidationError, 'Invalid status');
     });
 

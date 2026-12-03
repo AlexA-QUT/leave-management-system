@@ -60,7 +60,7 @@ describe('getLeaves controller - FR-04', () => {
 
     it('returns 400 for an invalid status and never touches the database', async () => {
         const { find } = stubFind([]);
-        const req = { user: { id: 'm1', role: 'manager' }, query: { status: 'Banana' } };
+        const req = { user: { id: 'm1', role: 'manager' }, query: { status: 'Cancelled' } };
         const res = mockRes();
 
         await getLeaves(req, res);
