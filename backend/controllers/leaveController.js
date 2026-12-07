@@ -1,4 +1,6 @@
 const Leave = require('../models/Leave');
+const User = require('../models/User');
+const { getLeaveStrategy } = require('../strategies/leaveDayStrategies'); // strategy pattern for working out leave days
 
 // Employee can submits a leave request and it has validation (LMS-8 & LMS-7)
 const createLeave = async (req, res) => {
@@ -10,7 +12,17 @@ const createLeave = async (req, res) => {
         return res.status(400).json({ message: 'End date cannot be before start date' });
     }
     try {
-        const leave = await Leave.create({ employee: req.user.id, type, startDate, endDate, reason });
+        // work out the days for this leave type and check there's enough balance
+        const strategy = getLeaveStrategy(type);
+        const days = strategy.calculateDays(startDate, endDate);
+        if (days > req.user[strategy.balanceField]) {
+            return res.status(400).json({ message: 'Not enough leave balance' });
+        }
+        const today = new Date().toISOString().slice(0, 10); // todays date as YYYY-MM-DD
+        if (!strategy.allowsPastStart && startDate < today) { // annual leave has to be booked ahead
+            return res.status(400).json({ message: `${type} leave can't start in the past` });
+        }
+        const leave = await Leave.create({ employee: req.user.id, type, startDate, endDate, reason, days });
         res.status(201).json(leave);
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -61,6 +73,17 @@ const decideLeave = async (req, res) => {
         if (leave.status !== 'Pending') { // cant change it once decided
             return res.status(400).json({ message: 'This request has already been decided' });
         }
+        // approving takes the days off the employee's balance
+        if (status === 'Approved') {
+            const strategy = getLeaveStrategy(leave.type);
+            const days = leave.days || strategy.calculateDays(leave.startDate, leave.endDate); // older requests have no days saved
+            const employee = await User.findById(leave.employee);
+            if (days > employee[strategy.balanceField]) { // balance cant go negative
+                return res.status(400).json({ message: 'Not enough leave balance' });
+            }
+            employee[strategy.balanceField] -= days;
+            await employee.save();
+        }
         leave.status = status;
         leave.managerComment = managerComment;
         await leave.save();
@@ -70,4 +93,14 @@ const decideLeave = async (req, res) => {
     }
 };
 
-module.exports = { createLeave, getLeaves, cancelLeave, decideLeave };  // export so routes can use them
+// Employee checks how many leave days they have left
+const getBalance = async (req, res) => {
+    try {
+        const user = await User.findById(req.user.id);
+        res.json({ annual: user.annualBalance, personal: user.personalBalance });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+module.exports = { createLeave, getLeaves, cancelLeave, decideLeave, getBalance };  // export so routes can use them
