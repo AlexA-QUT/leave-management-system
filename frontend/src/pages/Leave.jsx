@@ -21,6 +21,7 @@ const Leave = () => {
   const [formData, setFormData] = useState(blankForm);
   const [error, setError] = useState(''); // red box
   const [message, setMessage] = useState(''); // green box
+  const [balance, setBalance] = useState(null); // employee leave days left
   const [filters, setFilters] = useState(defaultFilters); // IALMS-2: current filter and sort choices
   
   // token so the backend knows who is logged in
@@ -37,9 +38,22 @@ const Leave = () => {
     }
   };
 
-  // load the list when the page first opens, and again whenever a filter or sort changes (IALMS-2)
+  // get how many days the employee has left
+  const loadBalance = async () => {
+    try {
+      const res = await axiosInstance.get('/api/leaves/balance', headers);
+      setBalance(res.data);
+    } catch (err) {
+      setError("Couldn't load leave balance");
+    }
+  };
+
+  // load the list (and balance for employees) when the page opens, and again whenever a filter or sort changes (IALMS-2)
   useEffect(() => {
-    if (user) loadLeaves();
+    if (user) {
+      loadLeaves();
+      if (user.role === 'employee') loadBalance();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, filters]);
 
@@ -59,7 +73,7 @@ const Leave = () => {
       setFormData(blankForm); // clear the form after
       loadLeaves(); // refresh so the new one shows up
     } catch (err) {
-      // show the error from the backend eg. end date before start date
+      // show the error from the backend eg. end date before start date or not enough balance
       setError(err.response?.data?.message || 'Something went wrong, try again');
     }
   };
@@ -98,6 +112,13 @@ const Leave = () => {
       <h1 className="text-2xl font-bold mb-4">
         {user.role === 'manager' ? 'Team Leave' : 'My Leave'}
       </h1>
+
+      {/* employee sees how many days they have left */}
+      {user.role === 'employee' && balance && (
+        <p className="mb-4 p-3 bg-blue-50 text-blue-800 rounded">
+          Annual: {balance.annual} days left, Personal: {balance.personal} days left
+        </p>
+      )}
 
       {/* error / success messages */}
       {error && <p className="mb-4 p-3 bg-red-100 text-red-700 rounded">{error}</p>}
@@ -205,6 +226,7 @@ const Leave = () => {
             </div>
             <p className="text-sm text-gray-600">
               {new Date(leave.startDate).toLocaleDateString()} - {new Date(leave.endDate).toLocaleDateString()}
+              {leave.days ? ` (${leave.days} days)` : ''}
             </p>
             <p>{leave.reason}</p>
             {leave.managerComment && <p className="text-sm italic">Manager: {leave.managerComment}</p>}

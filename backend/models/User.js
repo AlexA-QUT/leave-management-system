@@ -9,6 +9,8 @@ const userSchema = new mongoose.Schema({
     university: { type: String },
     address: { type: String },
     role: { type: String, enum: ['employee', 'manager'], default: 'employee' },
+    annualBalance: { type: Number, default: 20 },   // annual leave days left
+    personalBalance: { type: Number, default: 10 }, // personal leave days left
 });
 
 userSchema.pre('save', async function (next) {
