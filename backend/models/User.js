@@ -1,4 +1,3 @@
-
 const mongoose = require('mongoose');
 const bcrypt = require('bcrypt');
 
@@ -8,7 +7,7 @@ const userSchema = new mongoose.Schema({
     password: { type: String, required: true },
     university: { type: String },
     address: { type: String },
-    role: { type: String, enum: ['employee', 'manager'], default: 'employee' },
+    role: { type: String, enum: ['employee', 'manager', 'hr_admin'], default: 'employee' },
     annualBalance: { type: Number, default: 20 },   // annual leave days left
     personalBalance: { type: Number, default: 10 }, // personal leave days left
 });

@@ -8,7 +8,14 @@ const generateToken = (id) => {
 };
 
 const registerUser = async (req, res) => {
-    const { name, email, password, role } = req.body;
+    const { name, email, password, role = 'employee' } = req.body;
+    // Registration only allowed for employee and manager roles.
+    // HR admin accounts must be created seperately.
+    if (!['employee', 'manager'].includes(role)) {
+        return res.status(400).json({
+            message: 'Invalid role for public registation'
+        })
+    }
     try {
         const userExists = await User.findOne({ email });
         if (userExists) return res.status(400).json({ message: 'User already exists' });
