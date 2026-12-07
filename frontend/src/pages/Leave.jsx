@@ -5,6 +5,9 @@ import axiosInstance from '../axiosConfig';
 // what the form looks like when its empty
 const blankForm = { type: 'Annual', startDate: '', endDate: '', reason: '' };
 
+// IALMS-2: default filter and sort settings (matches the backend default: newest first)
+const defaultFilters = { status: '', type: '', sortBy: 'createdAt', order: 'desc' };
+
 // colours for the status badge
 const badgeColour = {
   Pending: 'bg-yellow-100 text-yellow-800',
@@ -18,6 +21,7 @@ const Leave = () => {
   const [formData, setFormData] = useState(blankForm);
   const [error, setError] = useState(''); // red box
   const [message, setMessage] = useState(''); // green box
+  const [filters, setFilters] = useState(defaultFilters); // IALMS-2: current filter and sort choices
   
   // token so the backend knows who is logged in
   const headers = { headers: { Authorization: `Bearer ${user?.token}` } };
@@ -25,18 +29,22 @@ const Leave = () => {
   // get the leave list from the backend
   const loadLeaves = async () => {
     try {
-      const res = await axiosInstance.get('/api/leaves', headers);
+      // IALMS-2: send the filter and sort choices as ?status=&type=&sortBy=&order=
+      const res = await axiosInstance.get('/api/leaves', { ...headers, params: filters });
       setLeaves(res.data);
     } catch (err) {
-      setError("Couldn't load leave requests");
+      setError(err.response?.data?.message || "Couldn't load leave requests");
     }
   };
 
-  // load the list when the page first opens
+  // load the list when the page first opens, and again whenever a filter or sort changes (IALMS-2)
   useEffect(() => {
     if (user) loadLeaves();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user]);
+  }, [user, filters]);
+
+  // IALMS-2: update one filter/sort setting
+  const handleFilterChange = (e) => setFilters({ ...filters, [e.target.name]: e.target.value });
 
   if (!user) return <p className="p-6">Please log in first</p>;
 
@@ -140,9 +148,49 @@ const Leave = () => {
         </form>
       )}
 
+      {/* IALMS-2: filter and sort bar */}
+      <div className="bg-white p-4 shadow-md rounded mb-6 flex flex-wrap gap-4 items-end">
+        <div>
+          <label className="block mb-1 text-sm">Status</label>
+          <select name="status" value={filters.status} onChange={handleFilterChange} className="p-2 border rounded">
+            <option value="">All</option>
+            <option value="Pending">Pending</option>
+            <option value="Approved">Approved</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+        <div>
+          <label className="block mb-1 text-sm">Type</label>
+          <select name="type" value={filters.type} onChange={handleFilterChange} className="p-2 border rounded">
+            <option value="">All</option>
+            <option value="Annual">Annual</option>
+            <option value="Personal">Personal</option>
+          </select>
+        </div>
+        <div>
+          <label className="block mb-1 text-sm">Sort by</label>
+          <select name="sortBy" value={filters.sortBy} onChange={handleFilterChange} className="p-2 border rounded">
+            <option value="createdAt">Date submitted</option>
+            <option value="startDate">Start date</option>
+            <option value="type">Leave type</option>
+          </select>
+        </div>
+        <div>
+          <label className="block mb-1 text-sm">Order</label>
+          <select name="order" value={filters.order} onChange={handleFilterChange} className="p-2 border rounded">
+            <option value="desc">Newest / Z-A first</option>
+            <option value="asc">Oldest / A-Z first</option>
+          </select>
+        </div>
+        <button type="button" onClick={() => setFilters(defaultFilters)} className="bg-gray-200 px-4 py-2 rounded">
+          Reset
+        </button>
+        <span className="text-sm text-gray-500 ml-auto">{leaves.length} request(s)</span>
+      </div>
+
       {/* the list of requests - shows a message if theres none */}
       {leaves.length === 0 ? (
-        <p className="text-gray-500">No leave requests yet</p>
+        <p className="text-gray-500">No leave requests match</p>
       ) : (
         leaves.map((leave) => (
           <div key={leave._id} className="bg-gray-100 p-4 mb-4 rounded shadow">
