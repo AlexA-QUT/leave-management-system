@@ -8,7 +8,7 @@ const userSchema = new mongoose.Schema({
     password: { type: String, required: true },
     university: { type: String },
     address: { type: String },
-    role: { type: String, enum: ['employee', 'manager'], default: 'employee' },
+    role: { type: String, enum: ['employee', 'manager', 'hr_admin'], default: 'employee' },
 });
 
 userSchema.pre('save', async function (next) {
