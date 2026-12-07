@@ -1,6 +1,8 @@
 const Leave = require('../models/Leave');
 const User = require('../models/User');
 const { getLeaveStrategy } = require('../strategies/leaveDayStrategies'); // strategy pattern for working out leave days
+const LeaveQueryService = require('../services/leaveQuery/LeaveQueryService'); // IALMS-2
+const ValidationError = require('../utils/ValidationError'); // IALMS-2
 
 // Employee can submits a leave request and it has validation (LMS-8 & LMS-7)
 const createLeave = async (req, res) => {
@@ -30,10 +32,19 @@ const createLeave = async (req, res) => {
 };
 
 // Employees see their own requests, managers see everyone's, this is LMS-9
+// IALMS-2: now also takes ?status= &type= &sortBy= &order= to filter and sort the list
 const getLeaves = async (req, res) => {
+    let query;
     try {
-        const filter = req.user.role === 'manager' ? {} : { employee: req.user.id }; // manager = ALL, employee = just theirs
-        const leaves = await Leave.find(filter).populate('employee', 'name email').sort({ createdAt: -1 }); // adds employee name, newest first
+        query = LeaveQueryService.fromRequest(req.user, req.query); // checks every value first
+    } catch (error) {
+        if (error instanceof ValidationError) {
+            return res.status(error.statusCode).json({ message: error.message }); // bad value = 400
+        }
+        return res.status(500).json({ message: error.message });
+    }
+    try {
+        const leaves = await Leave.find(query.filter).populate('employee', 'name email').sort(query.sort); // adds employee name
         res.json(leaves);
     } catch (error) {
         res.status(500).json({ message: error.message });
