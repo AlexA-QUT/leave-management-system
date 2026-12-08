@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import NotificationBell from './NotificationBell';
 
 const Navbar = () => {
   const { user, logout } = useAuth();
@@ -17,6 +18,7 @@ const Navbar = () => {
         {user ? (
           <>
             <Link to="/leave" className="mr-4">Leave</Link>
+            {user.role === 'employee' && <NotificationBell />}
             <Link to="/profile" className="mr-4">Profile</Link>
             <span className="mr-4 bg-white text-blue-700 text-sm font-semibold px-2 py-1 rounded capitalize">
               {user.role}

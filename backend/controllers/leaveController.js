@@ -3,6 +3,7 @@ const User = require('../models/User');
 const { getLeaveStrategy } = require('../strategies/leaveDayStrategies'); // strategy pattern for working out leave days
 const LeaveQueryService = require('../services/leaveQuery/LeaveQueryService'); // IALMS-2
 const ValidationError = require('../utils/ValidationError'); // IALMS-2
+const leaveDecisionSubject = require('../services/notifications'); // Observer pattern: tells the employee about decisions
 
 // Employee can submits a leave request and it has validation (LMS-8 & LMS-7)
 const createLeave = async (req, res) => {
@@ -98,6 +99,8 @@ const decideLeave = async (req, res) => {
         leave.status = status;
         leave.managerComment = managerComment;
         await leave.save();
+        // Observer pattern: tell everyone listening (the employee's notification) that a decision was made
+        await leaveDecisionSubject.notify({ leave, status, managerComment })
         res.json(leave);
     } catch (error) {
         res.status(500).json({ message: error.message });
