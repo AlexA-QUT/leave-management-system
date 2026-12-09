@@ -14,6 +14,7 @@ app.use(express.json());
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/reports', require('./routes/reportRoutes')); // hr_admin reports
 app.use('/api/leaves', require('./routes/leaveRoutes')); // leave routes (LMS-7)
+app.use('/api/notifications', require('./routes/notificationRoutes')); // notifications when a request is decided
 
 // Export the app object for testing
 if (require.main === module) {
