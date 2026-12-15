@@ -4,6 +4,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Profile from './pages/Profile';
 import Leave from './pages/Leave';
+import Reports from './pages/Reports'; // IALMS-3
 
 function App() {
   return (
@@ -14,6 +15,7 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/leave" element={<Leave />} />
+        <Route path="/reports" element={<Reports />} /> {/* IALMS-3 */}
       </Routes>
     </Router>
   );
