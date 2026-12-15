@@ -18,6 +18,7 @@ const Navbar = () => {
         {user ? (
           <>
             <Link to="/leave" className="mr-4">Leave</Link>
+            {user.role === 'hr_admin' && <Link to="/reports" className="mr-4">Reports</Link>}
             {user.role === 'employee' && <NotificationBell />}
             <Link to="/profile" className="mr-4">Profile</Link>
             <span className="mr-4 bg-white text-blue-700 text-sm font-semibold px-2 py-1 rounded capitalize">
