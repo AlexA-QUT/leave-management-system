@@ -1,0 +1,201 @@
+{
+  "info": {
+    "_postman_id": "04da336f-ef7a-416c-8995-a0b46b79f519",
+    "name": "IFQ636 - Leave Management System n12717991",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60743250",
+    "_collection_link": "https://go.postman.co/collection/60743250-04da336f-ef7a-416c-8995-a0b46b79f519?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "http://localhost:5001/api/reports/leave-summary HR Admin 200 OK",
+      "protocolProfileBehavior": {
+        "disableCookies": false,
+        "followRedirects": true,
+        "protocolVersion": "auto",
+        "strictSSL": false
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_1324}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n   \"email\": \"hr-admin-test@test.com\",\r\n   \"password\": \"########\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5001/api/reports/leave-summary",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5001",
+          "path": [
+            "api",
+            "reports",
+            "leave-summary"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "http://localhost:5001/api/reports/leave-summary No token 401 Unauthorised",
+      "protocolProfileBehavior": {
+        "disableCookies": false,
+        "followRedirects": true,
+        "maxResponseSize": 52428800,
+        "protocolVersion": "auto",
+        "strictSSL": false
+      },
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n   \"email\": \"hr-admin-test@test.com\",\r\n   \"password\": \"########\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5001/api/reports/leave-summary",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5001",
+          "path": [
+            "api",
+            "reports",
+            "leave-summary"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "http://localhost:5001/api/reports/leave-summary Manager 403 Forbidden",
+      "protocolProfileBehavior": {
+        "disableCookies": false,
+        "followRedirects": true,
+        "maxResponseSize": 52428800,
+        "protocolVersion": "auto",
+        "strictSSL": false
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0cxi}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n   \"email\": \"hr-admin-test@test.com\",\r\n   \"password\": \"########\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5001/api/reports/leave-summary",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5001",
+          "path": [
+            "api",
+            "reports",
+            "leave-summary"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "http://localhost:5001/api/reports/leave-summary Employee 403 Forbidden",
+      "protocolProfileBehavior": {
+        "disableCookies": false,
+        "followRedirects": true,
+        "maxResponseSize": 52428800,
+        "protocolVersion": "auto",
+        "strictSSL": false
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0cxi}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n   \"email\": \"hr-admin-test@test.com\",\r\n   \"password\": \"########\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5001/api/reports/leave-summary",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5001",
+          "path": [
+            "api",
+            "reports",
+            "leave-summary"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "json_web_token_1324",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0cxi",
+      "secret": true
+    }
+  ]
+}
